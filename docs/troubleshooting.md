@@ -85,6 +85,17 @@ Quedó un `port-forward` abierto: `pgrep -af port-forward`, o `PORT=19100 task x
 
 `kubectl get object` resuelve a la variante cluster-scoped. Usa `khub -n demo-v2 get objects.kubernetes.m.crossplane.io`. Lo mismo para pausar con anotaciones.
 
+### El lab deja de responder tras reiniciar el equipo
+
+`curl` no conecta, hay pods en `CrashLoopBackOff` o `Unknown` y `kube-proxy` registra `too many open files`. Es el límite de inotify: al arrancar, todos los pods de ambos clústeres se levantan a la vez. Un nodo por clúster permite **crear** el lab con 128 instancias, pero no garantiza que sobreviva a un reinicio.
+
+```bash
+./scripts/run.sh kubectl --context kind-hub -n kube-system logs ds/kube-proxy --tail=5
+sudo sysctl fs.inotify.max_user_instances=512
+echo 'fs.inotify.max_user_instances=512' | sudo tee /etc/sysctl.d/99-kind.conf   # que persista
+task down && task up
+```
+
 ## Submariner
 
 | Síntoma | Causa probable | Qué hacer |

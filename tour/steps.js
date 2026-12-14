@@ -30,7 +30,7 @@ export const STEPS = [
     flows: [[discover, ["smHub", "broker"]], [discover, ["smRemote", "broker"]]],
     body: `<p>Cada gateway publica en el <b>broker</b> quién es y qué CIDRs tiene. Con eso, ambos negocian un
       túnel <b>IPsec</b>. El broker es solo un tablón de anuncios: <b>por él no pasa tráfico</b>.</p>
-      <p>El <i>route agent</i> añade rutas en cada nodo para enviar al túnel lo que va al otro clúster.</p>`,
+      <p>El <i>route agent</i>, un pod en cada nodo, configura las rutas para que lo dirigido al otro clúster llegue al gateway.</p>`,
     cmd: "task submariner:status\ndocker exec hub-control-plane ip xfrm policy",
     docs: [["Submariner", "docs/concepts/10-submariner.md"], ["IPsec", "docs/concepts/18-ipsec-libreswan.md"]],
   },

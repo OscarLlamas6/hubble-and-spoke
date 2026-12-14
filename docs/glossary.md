@@ -81,7 +81,7 @@ Definiciones cortas de los términos del proyecto. Cada una enlaza al documento 
 |---|---|---|
 | **Gateway** | Punto de entrada: qué puertos y protocolos se escuchan. | [07](concepts/07-gateway-api.md) |
 | **Gateway API** | API estándar de Kubernetes para exponer y enrutar tráfico; sucesora de Ingress. | [07](concepts/07-gateway-api.md) |
-| **Gateway Engine / gateway node** | El pod de Submariner, y el nodo donde corre, que termina el túnel. No confundir con el `Gateway` de Gateway API. | [10](concepts/10-submariner.md) |
+| **Gateway Engine / gateway node** | El pod de Submariner, y el nodo donde corre, que termina el túnel. En el recorrido 3D aparecía como "SM gateway" (SM = Submariner). No confundir con el `Gateway` de Gateway API. | [10](concepts/10-submariner.md) |
 | **GatewayClass** | Indica qué implementación atiende los Gateways. | [07](concepts/07-gateway-api.md) |
 | **Globalnet** | Función de Submariner para conectar clústeres con CIDRs solapados. No se usa aquí. | [10](concepts/10-submariner.md) |
 | **go-templating (function)** | Función que genera recursos con plantillas de Go. | [16](concepts/16-function-go-templating.md) |
@@ -156,7 +156,7 @@ Definiciones cortas de los términos del proyecto. Cada una enlaza al documento 
 | **RDS (Route Discovery Service)** | Parte de xDS que entrega las rutas. | [09](concepts/09-envoy-xds.md) |
 | **Reconciliación** | Bucle continuo: observar, comparar y corregir. | [01](concepts/01-crossplane.md) |
 | **render** | Ejecutar una Composition en local para ver qué produciría. | [14](concepts/14-crossplane-cli.md) |
-| **Route Agent** | Componente de Submariner que pone las rutas en cada nodo. | [10](concepts/10-submariner.md) |
+| **Route Agent** | Pod en cada nodo que configura las rutas del kernel para que el tráfico a otro clúster llegue al gateway. No transporta tráfico. | [10](concepts/10-submariner.md) |
 
 ## S
 

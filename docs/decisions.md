@@ -7,7 +7,7 @@ Cada decisión, su motivo y lo que se sacrificó.
 | 1 | **Taskfile + bash + YAML** como automatización | cada comando real queda visible y comentado; sin estado extra | **Terraform:** duplicaría el papel de Crossplane y añadiría un state; **Ansible:** no hay máquinas que configurar; **solo Makefile:** menos legible |
 | 2 | CLIs fijadas en `./.bin` | reproducible y sin `sudo` | descarga inicial |
 | 3 | Kubeconfig propio del repo | imposible afectar otros clústeres | hay que hacer `source scripts/env.sh` |
-| 4 | Un nodo por clúster | no exige cambiar límites del kernel | no se ve el salto VXLAN hacia el gateway node |
+| 4 | Un nodo por clúster | permite crear el lab sin cambiar límites del kernel, aunque [no basta tras un reinicio](troubleshooting.md#el-lab-deja-de-responder-tras-reiniciar-el-equipo) | no se ve el salto VXLAN hacia el gateway node |
 | 5 | CIDRs distintos, sin Globalnet | datapath sin NAT, más fácil de entender | no practica CIDRs solapados |
 | 6 | Cable driver libreswan | default y cifrado | depuración algo más opaca que `vxlan` |
 | 7 | NodePort + `extraPortMappings` | permanente y sin procesos abiertos | no hay `LoadBalancer` como en cloud |

@@ -20,6 +20,56 @@ Las redes de pods y services son privadas de cada clúster. Sin Submariner (ni s
 | **Lighthouse CoreDNS** | ambos | Responde la zona `clusterset.local`. |
 | **Globalnet** | opcional | NAT para CIDRs solapados (no usado). |
 
+## Tres piezas que conviene entender bien
+
+### Broker: el tablón de anuncios
+
+No es un programa ni un pod: es un **namespace con CRDs** (`submariner-k8s-broker`) dentro del API server de `hub`. Cada clúster escribe ahí sus datos y lee los de los demás.
+
+| Objeto en el broker | Qué dice |
+|---|---|
+| `Cluster` | "existo, este es mi ID y mis CIDRs" |
+| `Endpoint` | "mi gateway es este nodo, en esta IP, con este cable driver y estas subredes" |
+| `ServiceImport` / `EndpointSlice` | "exporto este servicio" (lo usa [Lighthouse](25-lighthouse.md)) |
+
+No confundir con un broker de mensajería (Kafka, RabbitMQ): no hay colas y **no pasa el tráfico de tus aplicaciones**. Es una base de datos de coordinación.
+
+```bash
+khub -n submariner-k8s-broker get clusters.submariner.io,endpoints.submariner.io
+```
+
+### Gateway de Submariner ("SM gateway" en el recorrido 3D)
+
+"SM" es solo la abreviatura de **S**ub**m**ariner. Es el pod `submariner-gateway` (el *Gateway Engine*), que corre en el nodo etiquetado `submariner.io/gateway=true`. Es la **puerta del clúster hacia los otros clústeres**: publica su `Endpoint` en el broker, lee el del otro y levanta el túnel IPsec. Todo el tráfico entre clústeres entra y sale por ese nodo.
+
+| | Gateway de Submariner | `Gateway` de Gateway API |
+|---|---|---|
+| Para qué | unir clústeres | recibir tráfico HTTP de los usuarios |
+| Quién está detrás | pod `submariner-gateway` | pod de Envoy |
+| Capa | red (paquetes IP, IPsec) | aplicación (hostnames y paths) |
+| Cuántos aquí | uno por clúster | uno, solo en `hub` |
+
+```bash
+khub -n submariner-operator get gateways.submariner.io
+```
+
+### Route Agent: el que pone las señales de tránsito
+
+Un pod en **cada nodo** (DaemonSet `submariner-routeagent`). No transporta nada: **configura las rutas del kernel** para que un paquete dirigido a la red del otro clúster tome el camino correcto.
+
+- En un nodo que no es gateway: "lo que vaya a `10.20.0.0/16` o `10.120.0.0/16`, mándalo al nodo gateway" (por una VXLAN interna, `vx-submariner`).
+- En el nodo gateway: deja el paquete listo para que IPsec lo capture.
+
+En este lab hay un solo nodo por clúster, que es a la vez gateway, así que el salto VXLAN no se usa. Lo que se ve en `hub`:
+
+```bash
+docker exec hub-control-plane ip route show table 150
+# 10.20.0.0/16  dev eth0 proto static scope link src 10.10.0.1
+# 10.120.0.0/16 dev eth0 proto static scope link src 10.10.0.1
+```
+
+Resumen: el **broker** presenta a los clústeres, el **gateway** construye el túnel y el **route agent** hace que los paquetes lleguen a él.
+
 ## Cómo se usa en este POC
 
 Instalación y flags: [submariner/README.md](../../submariner/README.md) y [scripts/submariner.sh](../../scripts/submariner.sh).

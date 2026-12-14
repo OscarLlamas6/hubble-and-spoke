@@ -38,6 +38,10 @@ No confundir con un broker de mensajería (Kafka, RabbitMQ): no hay colas y **no
 khub -n submariner-k8s-broker get clusters.submariner.io,endpoints.submariner.io
 ```
 
+**Hay un solo broker por clusterset, no uno por clúster.** Todos los miembros necesitan leer y escribir en el mismo sitio para verse. `hub` cumple dos papeles independientes: **aloja** el broker y además es un **miembro** más, igual que `remote`. Submariner no tiene clúster "maestro": el broker podría vivir en un tercer clúster que no transporte tráfico. `remote` llega a él por el API server de `hub` (puerto 6443).
+
+Si el broker cae, los túneles ya establecidos deberían seguir funcionando, pero no se propagan cambios (nuevos clústeres, exports o endpoints). Es el diseño de Submariner; no se probó en este lab.
+
 ### Gateway de Submariner ("SM gateway" en el recorrido 3D)
 
 "SM" es solo la abreviatura de **S**ub**m**ariner. Es el pod `submariner-gateway` (el *Gateway Engine*), que corre en el nodo etiquetado `submariner.io/gateway=true`. Es la **puerta del clúster hacia los otros clústeres**: publica su `Endpoint` en el broker, lee el del otro y levanta el túnel IPsec. Todo el tráfico entre clústeres entra y sale por ese nodo.

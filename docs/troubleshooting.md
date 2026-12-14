@@ -87,7 +87,13 @@ Quedó un `port-forward` abierto: `pgrep -af port-forward`, o `PORT=19100 task x
 
 ### El lab deja de responder tras reiniciar el equipo
 
-`curl` no conecta, hay pods en `CrashLoopBackOff` o `Unknown` y `kube-proxy` registra `too many open files`. Es el límite de inotify: al arrancar, todos los pods de ambos clústeres se levantan a la vez. Un nodo por clúster permite **crear** el lab con 128 instancias, pero no garantiza que sobreviva a un reinicio.
+`curl` no conecta, hay pods en `CrashLoopBackOff` o `Unknown` y `kube-proxy` registra `too many open files`. Es el límite de inotify (`fs.inotify.max_user_instances`, 128 por defecto). Las instancias las consumen los procesos por estar encendidos, aunque nadie use el lab, y los nodos kind corren como `root`, así que comparten un mismo cupo entre sí y con los procesos `root` de tu equipo. Se midieron 64 en el nodo `remote` sano y 42 en `hub` caído: el lab vive al borde del límite. Que un componente falle depende de quién pida su instancia cuando ya no quedan; si es `kube-proxy`, en ese clúster dejan de funcionar las IPs de Service y caen muchos pods detrás. Un nodo por clúster permite **crear** el lab, pero no garantiza que sobreviva a un reinicio.
+
+Para ver el consumo de un nodo:
+
+```bash
+docker exec hub-control-plane sh -c 'ls -l /proc/[0-9]*/fd 2>/dev/null | grep -c inotify'
+```
 
 ```bash
 ./scripts/run.sh kubectl --context kind-hub -n kube-system logs ds/kube-proxy --tail=5
